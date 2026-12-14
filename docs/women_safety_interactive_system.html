@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AuraGuard SOS — Women Safety Smart System</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.85; }
+      70% { transform: scale(1.22); opacity: 0; }
+      100% { transform: scale(1.22); opacity: 0; }
+    }
+    @keyframes float3d {
+      0%, 100% { transform: translateY(0px) rotateX(6deg) rotateY(-8deg); }
+      50% { transform: translateY(-6px) rotateX(2deg) rotateY(6deg); }
+    }
+    .device-3d {
+      transform-style: preserve-3d;
+      animation: float3d 5s ease-in-out infinite;
+      box-shadow:
+        0 20px 45px -10px rgba(79, 70, 229, 0.45),
+        inset 0 2px 6px rgba(255, 255, 255, 0.25),
+        inset 0 -8px 18px rgba(15, 23, 42, 0.65);
+    }
+    .sos-pulse {
+      animation: pulseRing 1.4s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen">
+  <div class="max-w-6xl mx-auto p-4 sm:p-6 space-y-5">
+
+    <!-- Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div class="space-y-1">
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex h-3 w-3 rounded-full bg-gradient-to-r from-cyan-400 to-purple-500"></span>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight">AuraGuard SOS — Smart Women Safety System</h1>
+        </div>
+        <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+          Interactive 3D Smart Wearable Simulator, Live GPS Family Tracking App & Hardware Architecture Explorer
+        </p>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <span id="globalStatusBadge" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-blue-500/15 text-blue-400 border border-blue-500/30">
+          ● STANDBY • GPS LOCKED
+        </span>
+        <button id="btnResetAll" onclick="resetSystem()" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] hover:bg-purple-500/10 transition">
+          Reset System
+        </button>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="flex gap-2 overflow-x-auto pb-1 whitespace-nowrap">
+      <button onclick="switchTab('simulator')" id="tab-simulator" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow">
+        1. 3D Smart Device & SOS Simulator
+      </button>
+      <button onclick="switchTab('mobile')" id="tab-mobile" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
+        2. Mobile App & Family Alerts
+      </button>
+      <button onclick="switchTab('architecture')" id="tab-architecture" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
+        3. Block & Circuit Explorer
+      </button>
+    </nav>
+
+    <!-- PANEL 1: 3D Smart Device & SOS Simulator -->
+    <section id="panel-simulator" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- Left: 3D Wearable Hardware Showcase -->
+      <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 flex flex-col items-center justify-between gap-5 relative overflow-hidden">
+        <div class="w-full flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+          <span>3D Wearable Pendant / Bag Clip</span>
+          <span id="batteryReadout" class="font-mono text-cyan-400">BAT 94% • BLE OK</span>
+        </div>
+
+        <!-- 3D Styled Futuristic Device -->
+        <div class="py-4 flex flex-col items-center justify-center relative" style="perspective: 900px;">
+          <div class="device-3d w-52 h-64 rounded-[3rem] bg-gradient-to-br from-slate-900 via-indigo-950 to-purple-950 border-2 border-indigo-400/40 p-5 flex flex-col items-center justify-between relative">
+            <!-- Top Pendant Loop & Buzzer Grille -->
+            <div class="w-full flex items-center justify-between">
+              <div class="flex gap-1" title="100dB Piezo Buzzer Grille">
+                <span class="w-1.5 h-1.5 rounded-full bg-cyan-400/70"></span>
+                <span class="w-1.5 h-1.5 rounded-full bg-cyan-400/70"></span>
+                <span class="w-1.5 h-1.5 rounded-full bg-cyan-400/70"></span>
+              </div>
+              <span class="text-xs font-bold tracking-widest bg-gradient-to-r from-cyan-300 to-purple-300 bg-clip-text text-transparent">AURAGUARD</span>
+              <span id="micLed" class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" title="MEMS Voice Mic Active"></span>
+            </div>
+
+            <!-- Glowing SOS Button -->
+            <div class="relative flex items-center justify-center">
+              <span id="sosRingPulse" class="hidden absolute w-32 h-32 rounded-full border-2 border-purple-400 sos-pulse"></span>
+              <button
+                onclick="triggerSOS('SOS Tactile Button', false)"
+                class="w-28 h-28 rounded-full bg-gradient-to-br from-blue-500 via-indigo-600 to-purple-600 border-4 border-cyan-300/60 shadow-[0_0_25px_rgba(99,102,241,0.75)] active:scale-95 transition flex flex-col items-center justify-center text-white cursor-pointer"
+              >
+                <span class="text-xl font-extrabold tracking-wider">SOS</span>
+                <span class="text-xs opacity-90">HOLD / TAP</span>
+              </button>
+            </div>
+
+            <!-- Bottom Module Indicators -->
+            <div class="w-full grid grid-cols-3 gap-1 text-center text-xs text-indigo-200/90">
+              <div class="bg-white/5 rounded-lg py-1 border border-white/10">GPS</div>
+              <div class="bg-white/5 rounded-lg py-1 border border-white/10">4G/GSM</div>
+              <div class="bg-white/5 rounded-lg py-1 border border-white/10">VOICE</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Trigger Controls -->
+        <div class="w-full grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button onclick="triggerVoiceCommand()" class="px-3 py-2.5 rounded-xl text-xs font-semibold bg-purple-600/20 hover:bg-purple-600/30 text-purple-300 border border-purple-500/40 transition cursor-pointer">
+            🎙️ Simulate Voice: "Help Me!"
+          </button>
+          <button onclick="triggerSOS('Stealth Double-Tap', true)" class="px-3 py-2.5 rounded-xl text-xs font-semibold bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 border border-blue-500/40 transition cursor-pointer">
+            🤫 Stealth Mode (Silent SOS)
+          </button>
+          <button onclick="toggleBuzzerAudio()" id="btnBuzzerToggle" class="sm:col-span-2 px-3 py-2.5 rounded-xl text-xs font-semibold bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/40 transition cursor-pointer">
+            🔊 Test 100dB Buzzer Siren (Web Audio)
+          </button>
+        </div>
+      </div>
+
+      <!-- Right: Live Telemetry, GPS & GSM Execution Log -->
+      <div class="lg:col-span-7 space-y-4">
+        <!-- Quick Telemetry Metrics -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
+            <div class="text-xs text-[var(--muted-foreground)]">GPS Coordinates</div>
+            <div id="metricCoords" class="text-xs sm:text-sm font-mono font-semibold mt-1 text-cyan-400">12.9716, 77.5946</div>
+          </div>
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
+            <div class="text-xs text-[var(--muted-foreground)]">Buzzer Alarm</div>
+            <div id="metricBuzzer" class="text-xs sm:text-sm font-semibold mt-1">Muted (0 dB)</div>
+          </div>
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
+            <div class="text-xs text-[var(--muted-foreground)]">GSM / LTE Link</div>
+            <div id="metricGsm" class="text-xs sm:text-sm font-semibold mt-1 text-emerald-400">Registered (-68 dBm)</div>
+          </div>
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
+            <div class="text-xs text-[var(--muted-foreground)]">Alerts Sent</div>
+            <div id="metricAlerts" class="text-xs sm:text-sm font-semibold mt-1">0 / 4 Contacts</div>
+          </div>
+        </div>
+
+        <!-- Mini Live Map & Scenario Selector -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-semibold">Real-Time Location Tracking Feed</h2>
+            <select id="scenarioSelect" onchange="changeScenario()" class="text-xs bg-[var(--background)] border border-[var(--border)] rounded-lg px-2.5 py-1.5">
+              <option value="commute">Evening Commute (Bus Stop)</option>
+              <option value="campus">University Campus Walkway</option>
+              <option value="workplace">Tech Park Parking Lot</option>
+            </select>
+          </div>
+          <div class="relative rounded-xl overflow-hidden border border-indigo-500/30 bg-slate-950 h-48">
+            <svg id="liveMapSvg" viewBox="0 0 600 220" class="w-full h-full">
+              <defs>
+                <pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse">
+                  <path d="M 30 0 L 0 0 0 30" fill="none" stroke="rgba(99,102,241,0.18)" stroke-width="1"/>
+                </pattern>
+              </defs>
+              <rect width="600" height="220" fill="url(#grid)" />
+              <!-- Roads -->
+              <path d="M 0 110 Q 180 80 340 120 T 600 95" fill="none" stroke="#3b82f6" stroke-opacity="0.35" stroke-width="8"/>
+              <path d="M 190 0 L 240 220" fill="none" stroke="#8b5cf6" stroke-opacity="0.3" stroke-width="6"/>
+              <path d="M 430 0 L 390 220" fill="none" stroke="#3b82f6" stroke-opacity="0.25" stroke-width="5"/>
+              <!-- Movement Trail -->
+              <polyline id="gpsTrail" points="140,145 190,128 245,118 300,112" fill="none" stroke="#06b6d4" stroke-width="3" stroke-dasharray="6 4"/>
+              <!-- User Location Pin -->
+              <g id="userPinGroup" transform="translate(300,112)">
+                <circle id="pinPulse" r="22" fill="#a855f7" fill-opacity="0.22" />
+                <circle r="9" fill="#3b82f6" stroke="#ffffff" stroke-width="2.5"/>
+                <text x="14" y="-10" fill="#e2e8f0" font-size="12" font-family="sans-serif" font-weight="bold" id="mapPinLabel">Ananya (Standby)</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Hardware Execution Console -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-semibold">ESP32-S3 + GSM/GPS Event Pipeline</h2>
+            <span class="text-xs text-[var(--muted-foreground)]">Live AT & NMEA Log</span>
+          </div>
+          <div id="eventLog" class="bg-slate-950 text-cyan-200 font-mono text-xs rounded-xl p-3 h-36 overflow-y-auto space-y-1 border border-slate-800">
+            <div>[BOOT] ESP32-S3 initialized • TinyML INMP441 mic listening ("Help Me")</div>
+            <div>[GPS] NEO-8M Fix OK • 9 Satellites • Lat: 12.971600, Lng: 77.594600</div>
+            <div>[GSM] SIM800L/A7670C Ready • Network Registered • SMS + GPRS Standby</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 2: Mobile App & Family Alerts -->
+    <section id="panel-mobile" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- Companion Smartphone UI -->
+      <div class="lg:col-span-5 flex justify-center">
+        <div class="w-full max-w-sm bg-slate-950 text-slate-100 rounded-[2.4rem] border-4 border-indigo-500/40 p-4 shadow-2xl space-y-4">
+          <div class="flex items-center justify-between text-xs text-slate-400 px-2">
+            <span>12:15 PM</span>
+            <span class="px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300">AuraGuard App v2.0</span>
+            <span>5G • 92%</span>
+          </div>
+
+          <!-- App Status Card -->
+          <div id="appStatusCard" class="rounded-2xl p-4 bg-gradient-to-br from-blue-600/30 to-purple-600/30 border border-indigo-400/30 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-cyan-300">Protection Shield</span>
+              <span id="appModeText" class="text-xs font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">ACTIVE</span>
+            </div>
+            <p id="appSubtext" class="text-xs text-slate-200">Connected to AuraGuard Pendant via BLE 5.0. Voice & SOS triggers armed.</p>
+          </div>
+
+          <!-- Quick Actions in App -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="triggerSOS('Mobile App SOS', false)" class="py-3 px-3 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 text-white text-xs font-bold shadow cursor-pointer">
+              🚨 Trigger SOS Now
+            </button>
+            <button onclick="toggleSafeTimer()" id="btnSafeTimer" class="py-3 px-3 rounded-xl bg-slate-900 border border-indigo-500/40 text-indigo-200 text-xs font-semibold cursor-pointer">
+              ⏱️ 15m Walk Timer
+            </button>
+          </div>
+
+          <!-- Trusted Family Contacts -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold text-slate-300">Trusted Emergency Circle</span>
+              <span class="text-cyan-400">Auto SMS + Push</span>
+            </div>
+            <div id="contactsList" class="space-y-2 text-xs">
+              <div class="flex items-center justify-between bg-slate-900/90 border border-slate-800 rounded-xl p-2.5">
+                <div>
+                  <div class="font-semibold">Mom (+91 98765 43210)</div>
+                  <div class="text-slate-400">Primary Family Alert</div>
+                </div>
+                <span class="contact-badge px-2 py-1 rounded bg-slate-800 text-slate-300">Standby</span>
+              </div>
+              <div class="flex items-center justify-between bg-slate-900/90 border border-slate-800 rounded-xl p-2.5">
+                <div>
+                  <div class="font-semibold">Dad (+91 98765 43211)</div>
+                  <div class="text-slate-400">Live Map Link</div>
+                </div>
+                <span class="contact-badge px-2 py-1 rounded bg-slate-800 text-slate-300">Standby</span>
+              </div>
+              <div class="flex items-center justify-between bg-slate-900/90 border border-slate-800 rounded-xl p-2.5">
+                <div>
+                  <div class="font-semibold">Priya — Roommate</div>
+                  <div class="text-slate-400">Nearby Responder</div>
+                </div>
+                <span class="contact-badge px-2 py-1 rounded bg-slate-800 text-slate-300">Standby</span>
+              </div>
+              <div class="flex items-center justify-between bg-slate-900/90 border border-slate-800 rounded-xl p-2.5">
+                <div>
+                  <div class="font-semibold">Emergency Helpline (112)</div>
+                  <div class="text-slate-400">Police Dispatch API</div>
+                </div>
+                <span class="contact-badge px-2 py-1 rounded bg-slate-800 text-slate-300">Standby</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Family Members' Instant Alert Feed -->
+      <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold">Instant Family & Emergency Alerts Preview</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Shows exact SMS & push notifications received by family members when SOS is activated.</p>
+          </div>
+          <button onclick="triggerSOS('Demo Alert Test', false)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-purple-600 text-white cursor-pointer">
+            Simulate Instant Alert
+          </button>
+        </div>
+
+        <div id="familyAlertsFeed" class="space-y-3">
+          <div class="rounded-xl border border-[var(--border)] p-4 text-xs text-[var(--muted-foreground)]">
+            No active emergencies. Press <strong>SOS</strong>, trigger <strong>Voice Command</strong>, or click <strong>Simulate Instant Alert</strong> to preview real-time family SMS & map tracking messages.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 3: Block & Circuit Explorer -->
+    <section id="panel-architecture" class="hidden space-y-5">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-4">
+        <div>
+          <h2 class="text-base font-bold">Interactive Hardware Block & Circuit Explorer</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Click any module below to inspect its pins, operating voltage, role, and circuit protection design.</p>
+        </div>
+
+        <!-- Clickable Architecture Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <button onclick="inspectModule('mcu')" class="text-left p-4 rounded-xl border border-blue-500/40 bg-blue-500/10 hover:bg-blue-500/20 transition cursor-pointer">
+            <div class="text-xs font-bold text-blue-400">CORE MCU</div>
+            <div class="text-sm font-bold mt-0.5">ESP32-S3-WROOM-1</div>
+            <div class="text-xs text-[var(--muted-foreground)] mt-1">3.3V • Dual-Core • BLE 5.0 + TinyML</div>
+          </button>
+          <button onclick="inspectModule('gps')" class="text-left p-4 rounded-xl border border-cyan-500/40 bg-cyan-500/10 hover:bg-cyan-500/20 transition cursor-pointer">
+            <div class="text-xs font-bold text-cyan-400">POSITIONING</div>
+            <div class="text-sm font-bold mt-0.5">u-blox NEO-8M GPS</div>
+            <div class="text-xs text-[var(--muted-foreground)] mt-1">3.3V • UART2 (GPIO 16/17) • 2.5m Accuracy</div>
+          </button>
+          <button onclick="inspectModule('gsm')" class="text-left p-4 rounded-xl border border-purple-500/40 bg-purple-500/10 hover:bg-purple-500/20 transition cursor-pointer">
+            <div class="text-xs font-bold text-purple-400">CELLULAR</div>
+            <div class="text-sm font-bold mt-0.5">SIM800L / A7670C 4G</div>
+            <div class="text-xs text-[var(--muted-foreground)] mt-1">3.7–4.2V VBAT • UART1 (GPIO 18/19/21)</div>
+          </button>
+          <button onclick="inspectModule('mic')" class="text-left p-4 rounded-xl border border-indigo-500/40 bg-indigo-500/10 hover:bg-indigo-500/20 transition cursor-pointer">
+            <div class="text-xs font-bold text-indigo-400">VOICE ACTIVATION</div>
+            <div class="text-sm font-bold mt-0.5">INMP441 I2S MEMS Mic</div>
+            <div class="text-xs text-[var(--muted-foreground)] mt-1">3.3V • I2S (SCK 4, WS 5, SD 6)</div>
+          </button>
+          <button onclick="inspectModule('buzzer')" class="text-left p-4 rounded-xl border border-pink-500/40 bg-pink-500/10 hover:bg-pink-500/20 transition cursor-pointer">
+            <div class="text-xs font-bold text-pink-400">DETERRENT ALARM</div>
+            <div class="text-sm font-bold mt-0.5">100dB Piezo + 2N2222</div>
+            <div class="text-xs text-[var(--muted-foreground)] mt-1">5V Boosted • PWM GPIO 12 via NPN</div>
+          </button>
+          <button onclick="inspectModule('power')" class="text-left p-4 rounded-xl border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 transition cursor-pointer">
+            <div class="text-xs font-bold text-emerald-400">POWER & SOS</div>
+            <div class="text-sm font-bold mt-0.5">LiPo 1200mAh + TP4056</div>
+            <div class="text-xs text-[var(--muted-foreground)] mt-1">USB-C Charger + 3.3V LDO + GPIO 14 SOS</div>
+          </button>
+        </div>
+
+        <!-- Module Inspector Details -->
+        <div id="moduleDetailBox" class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-4 text-xs sm:text-sm space-y-2">
+          <div class="font-bold text-blue-400">ESP32-S3-WROOM-1 (Central Controller)</div>
+          <p class="text-[var(--muted-foreground)]">
+            Runs the real-time state machine, TinyML voice keyword spotting ("Help Me" / "Aura SOS"), BLE 5.0 link to the mobile app, and coordinates UART1 (GSM) and UART2 (GPS). Uses RTC GPIO 14 for ultra-low-power deep sleep wakeup.
+          </p>
+          <div class="font-mono text-xs bg-[var(--card)] p-2.5 rounded-lg border border-[var(--border)]">
+            Power: 3.3V via AP2112K LDO | Avg Standby: ~18 mA (active voice) / 0.15 mA (sleep)
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    let sosActive = false;
+    let buzzerPlaying = false;
+    let audioCtx = null;
+    let buzzerTimer = null;
+    let walkTimer = null;
+    let gpsStep = 0;
+
+    const scenarios = {
+      commute: { lat: 12.9716, lng: 77.5946, label: "Ananya • MG Road Bus Stop", trail: [[140,145],[190,128],[245,118],[300,112]] },
+      campus:  { lat: 13.0108, lng: 77.5511, label: "Ananya • University North Gate", trail: [[120,165],[175,140],[235,120],[295,100]] },
+      workplace:{ lat: 12.9352, lng: 77.6245, label: "Ananya • Tech Park Basement P2", trail: [[160,150],[210,136],[265,125],[320,115]] }
+    };
+
+    const moduleDocs = {
+      mcu: {
+        title: "ESP32-S3-WROOM-1 (Central Controller)",
+        desc: "Dual-core 240 MHz microcontroller with vector instructions for local Edge Impulse voice recognition, BLE 5.0 companion app sync, and hardware UARTs for GPS & GSM.",
+        spec: "Pins: UART1(18,19,21) GSM | UART2(16,17) GPS | I2S(4,5,6) Mic | GPIO12 Buzzer | GPIO14 SOS"
+      },
+      gps: {
+        title: "u-blox NEO-8M GPS/GLONASS Tracker",
+        desc: "Receives NMEA-0183 satellite sentences ($GPGGA, $GPRMC) over UART2 at 9600 baud with a ceramic patch antenna for 2.5m outdoor accuracy and sub-2s hot fix.",
+        spec: "Pins: VCC -> 3.3V, GND -> GND, GPS TX -> ESP32 GPIO 16, GPS RX -> ESP32 GPIO 17"
+      },
+      gsm: {
+        title: "SIM800L / SIMCom A7670C 4G LTE Cellular Module",
+        desc: "Transmits instant SOS SMS alerts with Google Maps coordinates and streams live HTTPS JSON telemetry even if the smartphone has no internet or is out of range.",
+        spec: "Power: Direct 3.7V-4.2V LiPo + 1000uF cap for 2A TX bursts | Pins: TX->18, RX->19 (level-shifted), RST->21"
+      },
+      mic: {
+        title: "INMP441 Omnidirectional I2S MEMS Microphone",
+        desc: "Captures 16 kHz digital audio continuously at ultra-low power. On-device TinyML neural model detects 'Help Me' or 'Aura SOS' offline without cloud latency.",
+        spec: "Pins: VDD -> 3.3V, SCK -> GPIO 4, WS -> GPIO 5, SD -> GPIO 6, L/R -> GND"
+      },
+      buzzer: {
+        title: "100 dB Piezo Buzzer + 2N2222 NPN Driver",
+        desc: "Driven by a 5V MT3608 boost rail and switched on the low side by a 2N2222 transistor (1 kOhm base resistor) from ESP32 PWM GPIO 12 for dual-tone 2.8/3.4 kHz deterrent siren.",
+        spec: "Pin: GPIO 12 -> 1kOhm -> NPN Base | Collector -> Buzzer (-) | Buzzer (+) -> 5V Boost"
+      },
+      power: {
+        title: "1200 mAh LiPo + TP4056 USB-C + SOS Tactile Switch",
+        desc: "Provides ~48 hours standby autonomy with USB-C fast recharge and DW01A over-discharge protection. Tactile SOS switch connects to RTC GPIO 14 with 10 kOhm pull-up.",
+        spec: "Charge: 5V USB-C -> TP4056 -> 3.7V LiPo -> AP2112K (3.3V) & Direct VBAT (GSM)"
+      }
+    };
+
+    function switchTab(tab) {
+      ['simulator', 'mobile', 'architecture'].forEach(t => {
+        document.getElementById('panel-' + t).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById('tab-' + t);
+        if (t === tab) {
+          btn.className = "tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow cursor-pointer";
+        } else {
+          btn.className = "tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer";
+        }
+      });
+    }
+
+    function appendLog(line) {
+      const log = document.getElementById('eventLog');
+      const div = document.createElement('div');
+      div.textContent = line;
+      log.appendChild(div);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function triggerVoiceCommand() {
+      appendLog('[VOICE-AI] INMP441 detected keyword "HELP ME" (confidence 0.94)');
+      triggerSOS('Voice Command ("Help Me")', false);
+    }
+
+    function triggerSOS(source, stealth) {
+      sosActive = true;
+      const sc = scenarios[document.getElementById('scenarioSelect').value];
+      const lat = (sc.lat + gpsStep * 0.0002).toFixed(6);
+      const lng = (sc.lng + gpsStep * 0.0003).toFixed(6);
+
+      document.getElementById('globalStatusBadge').className =
+        "px-3 py-1.5 rounded-full text-xs font-semibold bg-purple-500/20 text-purple-300 border border-purple-400/50 animate-pulse";
+      document.getElementById('globalStatusBadge').textContent =
+        stealth ? "● STEALTH SOS ACTIVE • TRACKING" : "● EMERGENCY SOS ACTIVE • ALARM ON";
+
+      document.getElementById('sosRingPulse').classList.remove('hidden');
+      document.getElementById('metricCoords').textContent = `${lat}, ${lng}`;
+      document.getElementById('metricBuzzer').textContent = stealth ? "Silent (Stealth)" : "100 dB Siren ON";
+      document.getElementById('metricBuzzer').className = stealth ? "text-xs sm:text-sm font-semibold mt-1 text-blue-400" : "text-xs sm:text-sm font-semibold mt-1 text-purple-400";
+      document.getElementById('metricAlerts').textContent = "4 / 4 Dispatched";
+      document.getElementById('metricAlerts').className = "text-xs sm:text-sm font-semibold mt-1 text-emerald-400";
+
+      document.getElementById('mapPinLabel').textContent = "🚨 SOS ACTIVE!";
+      document.getElementById('pinPulse').setAttribute('fill', '#ec4899');
+
+      // Update mobile app UI
+      document.getElementById('appModeText').textContent = stealth ? "STEALTH SOS" : "SOS ACTIVE";
+      document.getElementById('appModeText').className = "text-xs font-bold px-2 py-0.5 rounded bg-purple-500/30 text-purple-200";
+      document.getElementById('appSubtext').textContent = `Triggered via ${source}. Live GPS shared every 5s with Mom, Dad, Priya & Police 112.`;
+
+      document.querySelectorAll('.contact-badge').forEach(b => {
+        b.textContent = "Alert Delivered ✓";
+        b.className = "contact-badge px-2 py-1 rounded bg-emerald-500/20 text-emerald-300";
+      });
+
+      const mapsUrl = `https://maps.google.com/?q=${lat},${lng}`;
+      const feed = document.getElementById('familyAlertsFeed');
+      feed.innerHTML = `
+        <div class="rounded-xl border border-purple-500/40 bg-purple-500/10 p-4 space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-purple-300">📱 SMS & Push → Mom, Dad, Priya</span>
+            <span class="text-cyan-300">Delivered in 1.8s</span>
+          </div>
+          <p class="text-xs leading-relaxed">
+            <strong>SOS ALERT from Ananya!</strong> Trigger: ${source}. Live Location:
+            <span class="underline text-cyan-400">${mapsUrl}</span> (${stealth ? 'Stealth Mode' : '100 dB Buzzer Active'}).
+          </p>
+        </div>
+        <div class="rounded-xl border border-blue-500/40 bg-blue-500/10 p-4 space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-blue-300">🚓 Emergency Dispatch (112)</span>
+            <span class="text-emerald-300">Telemetry Stream Active</span>
+          </div>
+          <p class="text-xs leading-relaxed">
+            Device ID <code>AURAGUARD-01</code> streaming GPS coordinates (${lat}, ${lng}) + 15s ambient audio clip to nearest patrol console.
+          </p>
+        </div>
+      `;
+
+      appendLog(`[SOS] Triggered by ${source}`);
+      appendLog(`[GSM] AT+CMGS="+919876543210" -> SMS Sent (${mapsUrl})`);
+      appendLog(`[GSM] HTTP POST /v1/sos/telemetry -> 200 OK`);
+      if (!stealth && !buzzerPlaying) {
+        startBuzzerSound();
+      }
+    }
+
+    function startBuzzerSound() {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        buzzerPlaying = true;
+        document.getElementById('btnBuzzerToggle').textContent = "🔇 Mute 100dB Buzzer Simulation";
+        let high = false;
+        const beep = () => {
+          if (!buzzerPlaying) return;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'square';
+          osc.frequency.value = high ? 3200 : 2600;
+          high = !high;
+          gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.22);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.22);
+        };
+        beep();
+        buzzerTimer = setInterval(beep, 260);
+      } catch (e) {}
+    }
+
+    function stopBuzzerSound() {
+      buzzerPlaying = false;
+      clearInterval(buzzerTimer);
+      document.getElementById('btnBuzzerToggle').textContent = "🔊 Test 100dB Buzzer Siren (Web Audio)";
+    }
+
+    function toggleBuzzerAudio() {
+      if (buzzerPlaying) stopBuzzerSound();
+      else startBuzzerSound();
+    }
+
+    function changeScenario() {
+      const sc = scenarios[document.getElementById('scenarioSelect').value];
+      document.getElementById('metricCoords').textContent = `${sc.lat.toFixed(4)}, ${sc.lng.toFixed(4)}`;
+      document.getElementById('mapPinLabel').textContent = sosActive ? "🚨 SOS ACTIVE!" : sc.label;
+      const pts = sc.trail.map(p => p.join(',')).join(' ');
+      document.getElementById('gpsTrail').setAttribute('points', pts);
+      const last = sc.trail[sc.trail.length - 1];
+      document.getElementById('userPinGroup').setAttribute('transform', `translate(${last[0]},${last[1]})`);
+      appendLog(`[GPS] Scenario switched -> ${sc.label}`);
+    }
+
+    function toggleSafeTimer() {
+      const btn = document.getElementById('btnSafeTimer');
+      if (walkTimer) {
+        clearTimeout(walkTimer);
+        walkTimer = null;
+        btn.textContent = "⏱️ 15m Walk Timer";
+        appendLog("[APP] Safe Walk Check-in Timer cancelled.");
+      } else {
+        btn.textContent = "⏳ Timer Armed (5s demo)";
+        appendLog("[APP] Safe Walk Timer armed: auto-SOS if user fails to check in.");
+        walkTimer = setTimeout(() => {
+          walkTimer = null;
+          btn.textContent = "⏱️ 15m Walk Timer";
+          triggerSOS("Missed Check-In Timer", false);
+        }, 5000);
+      }
+    }
+
+    function inspectModule(key) {
+      const m = moduleDocs[key];
+      document.getElementById('moduleDetailBox').innerHTML = `
+        <div class="font-bold text-blue-400">${m.title}</div>
+        <p class="text-[var(--muted-foreground)]">${m.desc}</p>
+        <div class="font-mono text-xs bg-[var(--card)] p-2.5 rounded-lg border border-[var(--border)]">${m.spec}</div>
+      `;
+    }
+
+    function resetSystem() {
+      sosActive = false;
+      stopBuzzerSound();
+      if (walkTimer) { clearTimeout(walkTimer); walkTimer = null; }
+      document.getElementById('btnSafeTimer').textContent = "⏱️ 15m Walk Timer";
+      document.getElementById('globalStatusBadge').className =
+        "px-3 py-1.5 rounded-full text-xs font-semibold bg-blue-500/15 text-blue-400 border border-blue-500/30";
+      document.getElementById('globalStatusBadge').textContent = "● STANDBY • GPS LOCKED";
+      document.getElementById('sosRingPulse').classList.add('hidden');
+      document.getElementById('metricBuzzer').textContent = "Muted (0 dB)";
+      document.getElementById('metricBuzzer').className = "text-xs sm:text-sm font-semibold mt-1";
+      document.getElementById('metricAlerts').textContent = "0 / 4 Contacts";
+      document.getElementById('metricAlerts').className = "text-xs sm:text-sm font-semibold mt-1";
+      document.getElementById('pinPulse').setAttribute('fill', '#a855f7');
+      document.getElementById('appModeText').textContent = "ACTIVE";
+      document.getElementById('appModeText').className = "text-xs font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300";
+      document.getElementById('appSubtext').textContent = "Connected to AuraGuard Pendant via BLE 5.0. Voice & SOS triggers armed.";
+      document.querySelectorAll('.contact-badge').forEach(b => {
+        b.textContent = "Standby";
+        b.className = "contact-badge px-2 py-1 rounded bg-slate-800 text-slate-300";
+      });
+      document.getElementById('familyAlertsFeed').innerHTML = `
+        <div class="rounded-xl border border-[var(--border)] p-4 text-xs text-[var(--muted-foreground)]">
+          System reset to Standby. Press <strong>SOS</strong>, trigger <strong>Voice Command</strong>, or click <strong>Simulate Instant Alert</strong>.
+        </div>`;
+      changeScenario();
+      appendLog('[SYS] Device returned to Standby.');
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AuraGuard SOS — Companion Mobile App</title>
+  <style>
+    :root {
+      --bg: #070b1a;
+      --card: #101733;
+      --border: #283566;
+      --text: #eef2ff;
+      --muted: #94a3b8;
+      --blue: #3b82f6;
+      --cyan: #06b6d4;
+      --purple: #8b5cf6;
+    }
+    * { box-sizing: border-box; font-family: Inter, system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top right, #1e1b4b, var(--bg) 60%);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+    .shell {
+      width: 100%;
+      max-width: 960px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 20px;
+      align-items: start;
+    }
+    .card {
+      background: rgba(16, 23, 51, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+    }
+    .badge {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(6, 182, 212, 0.15);
+      color: #67e8f9;
+      border: 1px solid rgba(6, 182, 212, 0.35);
+    }
+    .sos-btn {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      border: 4px solid rgba(103, 232, 249, 0.65);
+      background: linear-gradient(135deg, var(--blue), var(--purple));
+      color: #fff;
+      font-size: 24px;
+      font-weight: 800;
+      cursor: pointer;
+      display: block;
+      margin: 22px auto;
+      box-shadow: 0 0 32px rgba(139, 92, 246, 0.55);
+    }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    button.sec {
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #172047;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .contact {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #0b1128;
+      border: 1px solid #1f2b57;
+      margin-top: 8px;
+      font-size: 13px;
+    }
+    .log {
+      background: #050814;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 12px;
+      font-family: ui-monospace, monospace;
+      font-size: 12px;
+      color: #a5f3fc;
+      height: 140px;
+      overflow-y: auto;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="card">
+      <span id="status" class="badge">● STANDBY • GPS LOCKED</span>
+      <h2 style="margin:12px 0 4px;">AuraGuard Smart Pendant</h2>
+      <p style="margin:0;color:var(--muted);font-size:13px;">ESP32-S3 + NEO-8M GPS + 4G/GSM + 100dB Buzzer</p>
+      <button class="sos-btn" onclick="activateSos('SOS Button', false)">SOS</button>
+      <div class="btn-row">
+        <button class="sec" onclick="activateSos('Voice: Help Me', false)">🎙️ Voice "Help Me"</button>
+        <button class="sec" onclick="activateSos('Stealth Tap', true)">🤫 Stealth Alert</button>
+      </div>
+      <div class="btn-row" style="margin-top:10px;">
+        <button class="sec" onclick="toggleSiren()" id="sirenBtn">🔊 Test Buzzer</button>
+        <button class="sec" onclick="resetApp()">↺ Reset Standby</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin:0 0 6px;">Companion App & Family Alerts</h2>
+      <p style="margin:0 0 12px;color:var(--muted);font-size:13px;">
+        Live GPS: <span id="coords" style="color:#67e8f9;font-family:monospace;">12.971600, 77.594600</span>
+      </p>
+      <div class="contact"><span>Mom (+91 98765 43210)</span><span class="cstate">Standby</span></div>
+      <div class="contact"><span>Dad (+91 98765 43211)</span><span class="cstate">Standby</span></div>
+      <div class="contact"><span>Priya (Trusted Friend)</span><span class="cstate">Standby</span></div>
+      <div class="contact"><span>Emergency Police (112)</span><span class="cstate">Standby</span></div>
+      <div class="log" id="logBox">
+        <div>[SYS] AuraGuard BLE 5.0 Connected</div>
+        <div>[GPS] Satellite lock acquired (9 Sats)</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let ctx = null, timer = null, playing = false;
+    function log(msg) {
+      const box = document.getElementById('logBox');
+      const d = document.createElement('div');
+      d.textContent = msg;
+      box.appendChild(d);
+      box.scrollTop = box.scrollHeight;
+    }
+    function activateSos(source, stealth) {
+      document.getElementById('status').textContent = stealth ? '● STEALTH SOS ACTIVE' : '● EMERGENCY SOS + ALARM';
+      document.getElementById('status').style.color = '#f0abfc';
+      document.querySelectorAll('.cstate').forEach(el => {
+        el.textContent = 'SMS + Map Sent ✓';
+        el.style.color = '#6ee7b7';
+      });
+      log(`[SOS] Triggered by ${source}`);
+      log(`[GSM] Sent live Google Maps link to 4 emergency contacts`);
+      if (!stealth && !playing) toggleSiren();
+    }
+    function toggleSiren() {
+      if (playing) {
+        playing = false;
+        clearInterval(timer);
+        document.getElementById('sirenBtn').textContent = '🔊 Test Buzzer';
+        return;
+      }
+      if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+      playing = true;
+      document.getElementById('sirenBtn').textContent = '🔇 Mute Buzzer';
+      let f = true;
+      timer = setInterval(() => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'square';
+        o.frequency.value = f ? 3200 : 2600; f = !f;
+        g.gain.setValueAtTime(0.04, ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.2);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(); o.stop(ctx.currentTime + 0.2);
+      }, 240);
+    }
+    function resetApp() {
+      if (playing) toggleSiren();
+      document.getElementById('status').textContent = '● STANDBY • GPS LOCKED';
+      document.getElementById('status').style.color = '#67e8f9';
+      document.querySelectorAll('.cstate').forEach(el => {
+        el.textContent = 'Standby';
+        el.style.color = '#eef2ff';
+      });
+      log('[SYS] Returned to Standby');
+    }
+  </script>
+</body>
+</html>
